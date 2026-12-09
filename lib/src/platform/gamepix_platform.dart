@@ -59,8 +59,10 @@ class GamePixPlatform extends GamePlatform {
       return;
     }
     try {
-      sdk.events.on('pause', (() => _setPaused(true)).toJS);
-      sdk.events.on('resume', (() => _setPaused(false)).toJS);
+      final pause = (() => _setPaused(true)).toJS;
+      final resume = (() => _setPaused(false)).toJS;
+      sdk.events.on('pause', pause);
+      sdk.events.on('resume', resume);
       // The Player also sends soundOff/soundOn (its mute control) and warns
       // when the game does not handle them.
       final soundOff = (() => _setSoundOff(true)).toJS;
@@ -72,6 +74,10 @@ class GamePixPlatform extends GamePlatform {
       // are idempotent).
       sdk.setProperty('soundOff'.toJS, soundOff);
       sdk.setProperty('soundOn'.toJS, soundOn);
+      // Around an ad the Player calls the legacy `GamePix.pause/resume`
+      // functions too and logs "pause not defined" when they are missing.
+      sdk.setProperty('pause'.toJS, pause);
+      sdk.setProperty('resume'.toJS, resume);
     } catch (error) {
       debugPrint('GamePix SDK events failed: $error');
       return;
